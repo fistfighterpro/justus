@@ -326,6 +326,69 @@ nav{
 /* ── LOADING ── */
 .loading-spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:6px;}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── BOTTOM NAV (mobile only) ── */
+.bottom-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:var(--surface);border-top:1px solid var(--border);
+  padding:8px 0 env(safe-area-inset-bottom,8px);
+  grid-template-columns:repeat(4,1fr);
+}
+.bottom-nav-btn{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:none;cursor:pointer;
+  padding:6px 4px;font-family:'DM Sans',sans-serif;
+  color:var(--muted);font-size:0.65rem;transition:color 0.15s;
+}
+.bottom-nav-btn .bn-icon{font-size:1.3rem;line-height:1;}
+.bottom-nav-btn.active{color:var(--accent);}
+
+/* ── MOBILE ── */
+@media(max-width:600px){
+  .nav-links{display:none;}
+  .nav-brand{font-size:1rem;}
+  .nav-viewer{font-size:0.72rem;padding:3px 9px;}
+  .btn-logout{padding:4px 8px;font-size:0.7rem;}
+  nav{padding:0 1rem;height:50px;}
+  .bottom-nav{display:grid;}
+  #mainApp{padding-bottom:70px;}
+  .keypad{max-width:280px;gap:12px;}
+  .key{font-size:1.5rem;border-radius:16px;}
+  .lock-logo{font-size:2.2rem;}
+  .user-btns{gap:12px;}
+  .user-btn{padding:1.2rem 0.8rem;}
+  #page-home{padding:1.5rem 1rem;gap:1.4rem;justify-content:flex-start;padding-top:2rem;}
+  .home-hero h1{font-size:1.8rem;}
+  .home-hero p{font-size:0.88rem;margin-bottom:1.2rem;}
+  .home-cards{grid-template-columns:1fr 1fr;gap:8px;}
+  .home-card{padding:1rem 0.9rem;}
+  .home-card h3{font-size:0.82rem;}
+  .home-card p{font-size:0.72rem;}
+  #page-compose{padding:1rem;}
+  .compose-wrap{border-radius:12px;}
+  .compose-header{padding:0.9rem 1rem;}
+  .compose-body{padding:0.9rem 1rem;}
+  .compose-footer{padding:0.75rem 1rem;}
+  .compose-textarea{min-height:150px;font-size:0.95rem;}
+  #page-inbox{padding:1rem;}
+  .inbox-wrap{width:100%;}
+  .inbox-header h2{font-size:1.15rem;}
+  .filter-row{gap:5px;}
+  .filter-btn{padding:4px 10px;font-size:0.72rem;}
+  .msg-card{padding:0.85rem 1rem;}
+  .msg-preview{font-size:0.85rem;}
+  #page-archive{padding:1rem;}
+  .archive-wrap{width:100%;}
+  .stats-bar{padding:0.8rem 1rem;gap:0.5rem;}
+  .stat-n{font-size:1.2rem;}
+  .stat-l{font-size:0.62rem;}
+  .bubble-wrap{max-width:90%;}
+  .bubble{font-size:0.88rem;padding:0.75rem 0.9rem;}
+  .modal-overlay{padding:0;align-items:flex-end;}
+  .modal{border-radius:20px 20px 0 0;max-height:92vh;}
+  .sync-bar{font-size:0.68rem;padding:4px 0.8rem;}
+}
 </style>
 </head>
 <body>
@@ -546,6 +609,22 @@ nav{
       <button class="btn-delete" onclick="deleteMessage()">Delete</button>
     </div>
   </div>
+</div>
+
+<!-- BOTTOM NAV (mobile) -->
+<div class="bottom-nav" id="bottomNav">
+  <button class="bottom-nav-btn active" onclick="showPage('home')" id="bnHome">
+    <span class="bn-icon">🏠</span>Home
+  </button>
+  <button class="bottom-nav-btn" onclick="showPage('compose')" id="bnCompose">
+    <span class="bn-icon">✍️</span>Write
+  </button>
+  <button class="bottom-nav-btn" onclick="showPage('inbox')" id="bnInbox">
+    <span class="bn-icon">💌</span>Inbox
+  </button>
+  <button class="bottom-nav-btn" onclick="showPage('archive')" id="bnArchive">
+    <span class="bn-icon">📖</span>All
+  </button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -848,9 +927,12 @@ async function deleteMessage() {
 // ══ PAGES ══
 const PAGE_IDS = ['home','compose','inbox','archive'];
 const NAV_LABELS = ['home','write','inbox','all'];
+const BN_IDS = ['bnHome','bnCompose','bnInbox','bnArchive'];
+const BN_PAGES = ['home','compose','inbox','archive'];
 function showPage(p) {
   PAGE_IDS.forEach(id => document.getElementById('page-'+id).classList.toggle('active', id===p));
   document.querySelectorAll('.nav-btn').forEach((btn,i) => btn.classList.toggle('active', NAV_LABELS[i]===p||(p==='compose'&&NAV_LABELS[i]==='write')));
+  BN_IDS.forEach((id,i) => { const el=document.getElementById(id); if(el) el.classList.toggle('active', BN_PAGES[i]===p); });
   if (p==='inbox') renderInbox();
   if (p==='archive') renderArchive();
   if (p==='home') renderHomeLatest();

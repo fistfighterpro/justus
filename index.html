@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>just us</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#faf8f5;--surface:#ffffff;--surface2:#f4f1ec;--border:#e8e2d9;
+  --text:#2a2520;--muted:#8a8078;
+  --accent:#c4866a;--accent2:#8aab94;
+  --accent-light:#f5ede8;--accent2-light:#eaf2ed;
+  --you-bg:#f5ede8;--her-bg:#eaf2ed;
+  --you-color:#7a4a33;--her-color:#3a6147;
+  --shadow:0 2px 20px rgba(42,37,32,0.09);
+  --r:16px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+
+/* ── LOCK SCREEN ── */
+#lockScreen{
+  position:fixed;inset:0;z-index:500;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  padding:2rem;
+  animation:fadeIn 0.4s ease;
+}
+#lockScreen.hidden{display:none;}
+.lock-card{
+  text-align:center;max-width:380px;width:100%;
+}
+.lock-logo{
+  font-family:'Lora',serif;font-size:2.8rem;font-weight:400;
+  color:var(--accent);margin-bottom:0.25rem;letter-spacing:-0.03em;
+}
+.lock-sub{font-size:0.85rem;color:var(--muted);margin-bottom:2.5rem;font-style:italic;}
+.pin-dots{display:flex;gap:14px;justify-content:center;margin-bottom:1.8rem;}
+.pin-dot{
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid var(--border);
+  transition:all 0.2s;
+}
+.pin-dot.filled{background:var(--accent);border-color:var(--accent);}
+.pin-dot.error{background:#e05c5c;border-color:#e05c5c;animation:shake 0.4s ease;}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:240px;margin:0 auto 1.2rem;}
+.key{
+  aspect-ratio:1;border:1px solid var(--border);border-radius:14px;
+  background:var(--surface);cursor:pointer;
+  font-size:1.3rem;font-weight:400;font-family:'DM Sans',sans-serif;
+  color:var(--text);transition:all 0.12s;
+  display:flex;align-items:center;justify-content:center;
+}
+.key:active,.key:hover{background:var(--surface2);transform:scale(0.96);}
+.key.del{font-size:1rem;color:var(--muted);}
+.lock-hint{font-size:0.75rem;color:var(--muted);}
+
+/* ── USER SELECT ── */
+#userScreen{
+  position:fixed;inset:0;z-index:490;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  padding:2rem;
+  animation:fadeIn 0.35s ease;
+}
+#userScreen.hidden{display:none;}
+.user-card{text-align:center;max-width:440px;width:100%;}
+.user-card h2{font-family:'Lora',serif;font-size:1.8rem;font-weight:400;margin-bottom:0.4rem;}
+.user-card p{color:var(--muted);font-size:0.88rem;margin-bottom:2rem;}
+.user-btns{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.user-btn{
+  border:1px solid var(--border);border-radius:var(--r);
+  padding:1.5rem 1rem;cursor:pointer;
+  background:var(--surface);transition:all 0.18s;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.user-btn:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+.user-btn.malvin:hover{border-color:var(--accent);background:var(--accent-light);}
+.user-btn.nithu:hover{border-color:var(--accent2);background:var(--accent2-light);}
+.user-avatar{
+  width:52px;height:52px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;font-weight:500;font-family:'Lora',serif;
+}
+.user-btn.malvin .user-avatar{background:var(--you-bg);color:var(--you-color);}
+.user-btn.nithu .user-avatar{background:var(--her-bg);color:var(--her-color);}
+.user-btn span{font-size:0.95rem;font-weight:500;}
+
+/* ── SYNC STATUS ── */
+.sync-bar{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 1rem;font-size:0.72rem;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  color:var(--muted);justify-content:flex-end;
+}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);}
+.sync-dot.ok{background:#6abf8a;}
+.sync-dot.syncing{background:#f0b860;animation:pulse 1s infinite;}
+.sync-dot.err{background:#e05c5c;}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:0 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  height:56px;
+}
+.nav-brand{font-family:'Lora',serif;font-size:1.2rem;color:var(--accent);letter-spacing:-0.02em;}
+.nav-viewer{
+  font-size:0.78rem;padding:4px 12px;border-radius:20px;
+  font-weight:500;
+}
+.viewer-malvin{background:var(--you-bg);color:var(--you-color);}
+.viewer-nithu{background:var(--her-bg);color:var(--her-color);}
+.nav-links{display:flex;gap:4px;}
+.nav-btn{
+  background:none;border:none;cursor:pointer;
+  padding:7px 12px;border-radius:9px;
+  font-family:'DM Sans',sans-serif;font-size:0.82rem;
+  color:var(--muted);transition:all 0.15s;
+}
+.nav-btn:hover{background:var(--surface2);color:var(--text);}
+.nav-btn.active{background:var(--accent-light);color:var(--accent);font-weight:500;}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.btn-logout{
+  background:none;border:1px solid var(--border);border-radius:8px;
+  padding:5px 10px;font-size:0.75rem;color:var(--muted);cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:all 0.15s;
+}
+.btn-logout:hover{border-color:var(--text);color:var(--text);}
+
+/* ── PAGES ── */
+.page{display:none;flex:1;}
+.page.active{display:flex;flex-direction:column;}
+
+/* ── HOME ── */
+#page-home{align-items:center;justify-content:center;padding:3rem 1.5rem;gap:2rem;}
+.home-hero{text-align:center;}
+.home-hero h1{
+  font-family:'Lora',serif;font-size:clamp(2rem,5vw,3.2rem);
+  font-weight:400;line-height:1.15;margin-bottom:0.9rem;
+}
+.home-hero h1 em{color:var(--accent);}
+.home-hero p{color:var(--muted);font-size:0.98rem;line-height:1.7;max-width:380px;margin:0 auto 1.8rem;}
+.home-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;width:100%;max-width:620px;}
+.home-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:1.3rem 1.1rem;cursor:pointer;transition:all 0.2s;
+}
+.home-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+.home-card-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:0.75rem;}
+.home-card h3{font-size:0.88rem;font-weight:500;margin-bottom:0.25rem;}
+.home-card p{font-size:0.76rem;color:var(--muted);line-height:1.45;}
+.card-compose .home-card-icon{background:var(--accent-light);}
+.card-inbox .home-card-icon{background:var(--her-bg);}
+.card-archive .home-card-icon{background:var(--surface2);}
+.section-label{font-size:0.72rem;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:0.7rem;}
+
+/* ── COMPOSE ── */
+#page-compose{padding:2rem 1.5rem;align-items:center;}
+.compose-wrap{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);width:100%;max-width:660px;
+  box-shadow:var(--shadow);overflow:hidden;align-self:flex-start;
+}
+.compose-header{padding:1.1rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.75rem;}
+.compose-header h2{font-family:'Lora',serif;font-size:1.1rem;font-weight:400;}
+.compose-body{padding:1.1rem 1.4rem;}
+.mood-row{display:flex;gap:7px;margin-bottom:1rem;flex-wrap:wrap;}
+.mood-chip{
+  border:1px solid var(--border);border-radius:20px;padding:5px 11px;
+  font-size:0.76rem;background:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;color:var(--muted);transition:all 0.15s;
+}
+.mood-chip:hover{border-color:var(--accent);color:var(--accent);}
+.mood-chip.selected{background:var(--accent-light);border-color:var(--accent);color:var(--accent);}
+.compose-textarea{
+  width:100%;min-height:190px;
+  border:1px solid var(--border);border-radius:12px;
+  padding:1rem;font-family:'Lora',serif;font-size:1rem;line-height:1.75;
+  color:var(--text);background:var(--bg);resize:vertical;outline:none;
+  transition:border-color 0.15s;
+}
+.compose-textarea:focus{border-color:var(--accent);}
+.compose-textarea::placeholder{color:var(--muted);font-style:italic;}
+.compose-footer{
+  padding:0.9rem 1.4rem;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.char-count{font-size:0.76rem;color:var(--muted);}
+.btn-send{
+  background:var(--accent);color:white;border:none;
+  padding:9px 22px;border-radius:9px;
+  font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;
+  cursor:pointer;transition:all 0.15s;
+}
+.btn-send:hover{background:#b07660;transform:translateY(-1px);}
+.btn-send:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+/* ── INBOX ── */
+#page-inbox{padding:2rem 1.5rem;align-items:center;}
+.inbox-wrap{width:100%;max-width:660px;}
+.inbox-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem;}
+.inbox-header h2{font-family:'Lora',serif;font-size:1.35rem;font-weight:400;}
+.filter-row{display:flex;gap:6px;margin-bottom:1.1rem;flex-wrap:wrap;}
+.filter-btn{
+  border:1px solid var(--border);border-radius:20px;padding:5px 13px;
+  font-size:0.76rem;background:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;color:var(--muted);transition:all 0.15s;
+}
+.filter-btn.active{background:var(--accent-light);border-color:var(--accent);color:var(--accent);}
+.filter-btn:hover:not(.active){border-color:var(--text);color:var(--text);}
+.msg-list{display:flex;flex-direction:column;gap:9px;}
+.msg-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:1rem 1.2rem;
+  cursor:pointer;transition:all 0.18s;
+  border-left:4px solid transparent;
+}
+.msg-card:hover{transform:translateX(3px);box-shadow:var(--shadow);}
+.msg-card.from-malvin{border-left-color:var(--accent);}
+.msg-card.from-nithu{border-left-color:var(--accent2);}
+.msg-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.35rem;}
+.msg-sender{font-size:0.75rem;font-weight:500;padding:2px 10px;border-radius:20px;}
+.from-malvin .msg-sender{background:var(--you-bg);color:var(--you-color);}
+.from-nithu .msg-sender{background:var(--her-bg);color:var(--her-color);}
+.msg-date{font-size:0.72rem;color:var(--muted);}
+.msg-preview{
+  font-family:'Lora',serif;font-size:0.9rem;color:var(--text);line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.msg-mood{display:inline-block;font-size:0.7rem;margin-top:0.35rem;color:var(--muted);}
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--muted);}
+.empty-state p{font-family:'Lora',serif;font-style:italic;font-size:1rem;}
+
+/* ── ARCHIVE ── */
+#page-archive{padding:2rem 1.5rem;align-items:center;}
+.archive-wrap{width:100%;max-width:660px;}
+.stats-bar{
+  display:flex;gap:1rem;padding:1rem 1.4rem;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);margin-bottom:1.1rem;flex-wrap:wrap;
+}
+.stat{text-align:center;flex:1;min-width:60px;}
+.stat-n{font-size:1.4rem;font-weight:300;color:var(--text);}
+.stat-l{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;}
+.thread{display:flex;flex-direction:column;gap:14px;}
+.bubble-wrap{display:flex;flex-direction:column;max-width:82%;}
+.bubble-wrap.from-malvin{align-self:flex-end;align-items:flex-end;}
+.bubble-wrap.from-nithu{align-self:flex-start;align-items:flex-start;}
+.bubble{
+  padding:0.85rem 1rem;border-radius:18px;
+  font-family:'Lora',serif;font-size:0.92rem;line-height:1.7;white-space:pre-wrap;
+}
+.bubble-wrap.from-malvin .bubble{background:var(--you-bg);color:var(--you-color);border-bottom-right-radius:4px;}
+.bubble-wrap.from-nithu .bubble{background:var(--her-bg);color:var(--her-color);border-bottom-left-radius:4px;}
+.bubble-meta{font-size:0.7rem;color:var(--muted);margin-top:4px;padding:0 4px;}
+
+/* ── MODAL ── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;z-index:300;
+  background:rgba(42,37,32,0.4);align-items:center;justify-content:center;padding:1.5rem;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--surface);border-radius:var(--r);
+  width:100%;max-width:580px;max-height:88vh;overflow-y:auto;
+  box-shadow:0 8px 48px rgba(0,0,0,0.15);animation:slideUp 0.22s ease;
+}
+.modal-header{padding:1.1rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:0.75rem;}
+.modal-meta{flex:1;}
+.modal-sender-badge{font-size:0.75rem;font-weight:500;padding:3px 12px;border-radius:20px;display:inline-block;margin-bottom:0.25rem;}
+.modal-date{font-size:0.78rem;color:var(--muted);}
+.modal-close{background:none;border:none;cursor:pointer;width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--muted);transition:background 0.15s;}
+.modal-close:hover{background:var(--surface2);}
+.modal-body{padding:1.4rem;font-family:'Lora',serif;font-size:1.02rem;line-height:1.8;color:var(--text);white-space:pre-wrap;}
+.modal-footer{padding:0.9rem 1.4rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-mood{font-size:0.78rem;color:var(--muted);}
+.btn-delete{background:none;border:1px solid #e8d5d0;color:#c0604a;padding:6px 13px;border-radius:8px;font-size:0.78rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+.btn-delete:hover{background:#fdf1ee;}
+
+/* ── SETUP (first-time JSONBin) ── */
+#setupScreen{
+  position:fixed;inset:0;z-index:600;
+  background:var(--bg);display:flex;align-items:center;justify-content:center;padding:2rem;
+}
+#setupScreen.hidden{display:none;}
+.setup-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:2.5rem;max-width:440px;width:100%;text-align:center;box-shadow:var(--shadow);
+}
+.setup-card h2{font-family:'Lora',serif;font-size:1.6rem;font-weight:400;margin-bottom:0.5rem;}
+.setup-card .sub{color:var(--muted);font-size:0.86rem;line-height:1.6;margin-bottom:1.8rem;}
+.setup-step{margin-bottom:1.2rem;text-align:left;}
+.setup-step label{display:block;font-size:0.78rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;}
+.setup-step input{
+  width:100%;padding:10px 13px;border:1px solid var(--border);border-radius:9px;
+  font-family:'DM Sans',sans-serif;font-size:0.9rem;background:var(--bg);color:var(--text);outline:none;transition:border-color 0.15s;
+}
+.setup-step input:focus{border-color:var(--accent);}
+.setup-note{font-size:0.76rem;color:var(--muted);line-height:1.5;margin-bottom:1.4rem;background:var(--surface2);border-radius:8px;padding:0.75rem;}
+.btn-primary{
+  width:100%;background:var(--accent);color:white;border:none;
+  padding:11px;border-radius:9px;font-family:'DM Sans',sans-serif;
+  font-size:0.9rem;font-weight:500;cursor:pointer;transition:background 0.15s;
+}
+.btn-primary:hover{background:#b07660;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--text);color:white;padding:9px 18px;border-radius:9px;
+  font-size:0.84rem;transition:transform 0.3s;z-index:999;pointer-events:none;white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ── ANIMS ── */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* ── LOADING ── */
+.loading-spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ══ SETUP SCREEN (first time only) ══ -->
+<div id="setupScreen">
+  <div class="setup-card">
+    <h2>just us ♡</h2>
+    <p class="sub">You need a free JSONBin account to sync messages across devices. It takes 2 minutes.</p>
+    <div class="setup-note">
+      1. Go to <strong>jsonbin.io</strong> → Sign up free<br>
+      2. Create a new Bin with content <code>{}</code><br>
+      3. Copy your <strong>Bin ID</strong> and <strong>API Key</strong> below
+    </div>
+    <div class="setup-step">
+      <label>JSONBin Bin ID</label>
+      <input type="text" id="setupBinId" placeholder="e.g. 6657a3f2ad19ca34f8a4b2c1">
+    </div>
+    <div class="setup-step">
+      <label>JSONBin API Key (Master Key)</label>
+      <input type="password" id="setupApiKey" placeholder="$2a$10$...">
+    </div>
+    <div class="setup-step">
+      <label>Passcode (4–6 digits, share with Nithu)</label>
+      <input type="password" id="setupPasscode" placeholder="e.g. 1234" maxlength="6" inputmode="numeric">
+    </div>
+    <button class="btn-primary" onclick="saveSetup()">Save & Get Started</button>
+  </div>
+</div>
+
+<!-- ══ LOCK SCREEN ══ -->
+<div id="lockScreen" class="hidden">
+  <div class="lock-card">
+    <div class="lock-logo">just us</div>
+    <div class="lock-sub">enter your passcode</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot" id="d0"></div>
+      <div class="pin-dot" id="d1"></div>
+      <div class="pin-dot" id="d2"></div>
+      <div class="pin-dot" id="d3"></div>
+    </div>
+    <div class="keypad">
+      <button class="key" onclick="pinKey('1')">1</button>
+      <button class="key" onclick="pinKey('2')">2</button>
+      <button class="key" onclick="pinKey('3')">3</button>
+      <button class="key" onclick="pinKey('4')">4</button>
+      <button class="key" onclick="pinKey('5')">5</button>
+      <button class="key" onclick="pinKey('6')">6</button>
+      <button class="key" onclick="pinKey('7')">7</button>
+      <button class="key" onclick="pinKey('8')">8</button>
+      <button class="key" onclick="pinKey('9')">9</button>
+      <button class="key" style="visibility:hidden"></button>
+      <button class="key" onclick="pinKey('0')">0</button>
+      <button class="key del" onclick="pinDel()">⌫</button>
+    </div>
+    <div class="lock-hint" id="lockHint"></div>
+  </div>
+</div>
+
+<!-- ══ USER SELECT SCREEN ══ -->
+<div id="userScreen" class="hidden">
+  <div class="user-card">
+    <h2>Who's here?</h2>
+    <p>Select your name to continue</p>
+    <div class="user-btns">
+      <div class="user-btn malvin" onclick="selectUser('malvin')">
+        <div class="user-avatar">M</div>
+        <span>Malvin</span>
+      </div>
+      <div class="user-btn nithu" onclick="selectUser('nithu')">
+        <div class="user-avatar">N</div>
+        <span>Nithu</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="mainApp" style="display:none;flex-direction:column;flex:1;">
+  <!-- Sync bar -->
+  <div class="sync-bar" id="syncBar">
+    <div class="sync-dot" id="syncDot"></div>
+    <span id="syncLabel">connecting…</span>
+  </div>
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-brand">just us ♡</div>
+    <div class="nav-links">
+      <button class="nav-btn active" onclick="showPage('home')" id="navHome">Home</button>
+      <button class="nav-btn" onclick="showPage('compose')" id="navCompose">Write</button>
+      <button class="nav-btn" onclick="showPage('inbox')" id="navInbox">Inbox</button>
+      <button class="nav-btn" onclick="showPage('archive')" id="navArchive">All</button>
+    </div>
+    <div class="nav-right">
+      <div class="nav-viewer" id="navViewer"></div>
+      <button class="btn-logout" onclick="logout()">Switch</button>
+    </div>
+  </nav>
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:2.5rem 1.5rem;gap:1.8rem;">
+      <div class="home-hero">
+        <h1>Hey, <em id="homeGreet">there</em>.<br>How was your day?</h1>
+        <p>Your private space — no feeds, no noise, just you two.</p>
+      </div>
+      <div class="home-cards" style="max-width:600px;width:100%;">
+        <div class="home-card card-compose" onclick="showPage('compose')">
+          <div class="home-card-icon">✍️</div>
+          <h3>Write a message</h3>
+          <p>Tell her about your day, a thought, a feeling.</p>
+        </div>
+        <div class="home-card card-inbox" onclick="showPage('inbox')">
+          <div class="home-card-icon">💌</div>
+          <h3>Inbox</h3>
+          <p>Browse messages, filter by mood.</p>
+        </div>
+        <div class="home-card card-archive" onclick="showPage('archive')">
+          <div class="home-card-icon">📖</div>
+          <h3>All messages</h3>
+          <p>Everything you've shared, in order.</p>
+        </div>
+      </div>
+      <div id="homeLatest" style="width:100%;max-width:600px;display:none;">
+        <div class="section-label">Latest</div>
+        <div class="msg-list" id="homeLatestList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPOSE -->
+  <div class="page" id="page-compose">
+    <div style="padding:2rem 1.5rem;display:flex;justify-content:center;flex:1;">
+      <div class="compose-wrap" style="align-self:flex-start;">
+        <div class="compose-header">
+          <h2>Write a message</h2>
+          <div style="margin-left:auto;font-size:0.78rem;color:var(--muted);" id="composeFrom"></div>
+        </div>
+        <div class="compose-body">
+          <div class="section-label" style="margin-bottom:0.45rem;">Mood</div>
+          <div class="mood-row">
+            <button class="mood-chip" onclick="toggleMood(this)">happy</button>
+            <button class="mood-chip" onclick="toggleMood(this)">grateful</button>
+            <button class="mood-chip" onclick="toggleMood(this)">missing you</button>
+            <button class="mood-chip" onclick="toggleMood(this)">tired</button>
+            <button class="mood-chip" onclick="toggleMood(this)">excited</button>
+            <button class="mood-chip" onclick="toggleMood(this)">thoughtful</button>
+            <button class="mood-chip" onclick="toggleMood(this)">cozy</button>
+            <button class="mood-chip" onclick="toggleMood(this)">random thought</button>
+          </div>
+          <textarea class="compose-textarea" id="composeText" placeholder="Write whatever's on your mind…" oninput="updateCount()"></textarea>
+        </div>
+        <div class="compose-footer">
+          <span class="char-count" id="charCount">0 characters</span>
+          <button class="btn-send" id="btnSend" onclick="sendMessage()">Send ♡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INBOX -->
+  <div class="page" id="page-inbox">
+    <div style="padding:2rem 1.5rem;display:flex;justify-content:center;flex:1;">
+      <div class="inbox-wrap">
+        <div class="inbox-header">
+          <h2>Inbox</h2>
+          <div id="inboxStats" style="font-size:0.78rem;color:var(--muted);display:flex;align-items:center;gap:6px;">
+            <button onclick="loadMessages()" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:0.78rem;font-family:'DM Sans',sans-serif;">↻ refresh</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+          <button class="filter-btn" onclick="setFilter('malvin',this)">Malvin</button>
+          <button class="filter-btn" onclick="setFilter('nithu',this)">Nithu</button>
+          <button class="filter-btn" onclick="setFilter('happy',this)">happy</button>
+          <button class="filter-btn" onclick="setFilter('missing you',this)">missing you</button>
+          <button class="filter-btn" onclick="setFilter('grateful',this)">grateful</button>
+        </div>
+        <div class="msg-list" id="inboxList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARCHIVE -->
+  <div class="page" id="page-archive">
+    <div style="padding:2rem 1.5rem;display:flex;justify-content:center;flex:1;">
+      <div class="archive-wrap">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem;">
+          <h2 style="font-family:'Lora',serif;font-size:1.35rem;font-weight:400;">All Messages</h2>
+          <button class="filter-btn" onclick="toggleView()" id="toggleViewBtn">List view</button>
+        </div>
+        <div class="stats-bar">
+          <div class="stat"><div class="stat-n" id="statTotal">0</div><div class="stat-l">total</div></div>
+          <div class="stat"><div class="stat-n" id="statMalvin">0</div><div class="stat-l">malvin</div></div>
+          <div class="stat"><div class="stat-n" id="statNithu">0</div><div class="stat-l">nithu</div></div>
+          <div class="stat"><div class="stat-n" id="statDays">—</div><div class="stat-l">days</div></div>
+        </div>
+        <div id="archiveList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="msgModal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-meta">
+        <div class="modal-sender-badge" id="modalSenderBadge"></div>
+        <div class="modal-date" id="modalDate"></div>
+      </div>
+      <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <span class="modal-mood" id="modalMood"></span>
+      <button class="btn-delete" onclick="deleteMessage()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ CONFIG & STATE ══
+const cfg = {
+  binId: '6a1d6770ddf5aa59f77f4aad',
+  apiKey: '$2a$10$VVD9XXqgN.f7t5ERSjJyJeUBf3eUqgBTkhBAxKw8ZTr0mtC3CeyqW',
+  passcode: '2006',
+  since: '2021-06-09T00:00:00.000Z'
+};
+let msgs = [], currentViewer = '', currentFilter = 'all', archiveMode = 'thread', modalId = null;
+let pinBuffer = '';
+
+// ══ LOCK SCREEN ══
+function showLock() {
+  pinBuffer = '';
+  updateDots();
+  document.getElementById('lockScreen').classList.remove('hidden');
+  document.getElementById('lockHint').textContent = '';
+}
+
+function pinKey(k) {
+  const maxLen = cfg.passcode ? cfg.passcode.length : 4;
+  if (pinBuffer.length >= maxLen) return;
+  pinBuffer += k;
+  updateDots();
+  if (pinBuffer.length === maxLen) {
+    setTimeout(checkPin, 120);
+  }
+}
+function pinDel() {
+  pinBuffer = pinBuffer.slice(0, -1);
+  updateDots();
+}
+function updateDots() {
+  const len = cfg.passcode ? cfg.passcode.length : 4;
+  const container = document.getElementById('pinDots');
+  container.innerHTML = '';
+  for (let i = 0; i < len; i++) {
+    const d = document.createElement('div');
+    d.className = 'pin-dot' + (i < pinBuffer.length ? ' filled' : '');
+    container.appendChild(d);
+  }
+}
+function checkPin() {
+  if (pinBuffer === cfg.passcode) {
+    document.getElementById('lockScreen').classList.add('hidden');
+    document.getElementById('userScreen').classList.remove('hidden');
+  } else {
+    document.querySelectorAll('.pin-dot').forEach(d => { d.classList.remove('filled'); d.classList.add('error'); });
+    setTimeout(() => { pinBuffer = ''; updateDots(); document.getElementById('lockHint').textContent = 'Wrong passcode, try again'; }, 700);
+  }
+}
+
+// ══ USER SELECT ══
+function selectUser(u) {
+  currentViewer = u;
+  document.getElementById('userScreen').classList.add('hidden');
+  document.getElementById('mainApp').style.display = 'flex';
+  const vEl = document.getElementById('navViewer');
+  vEl.textContent = u === 'malvin' ? 'Malvin' : 'Nithu';
+  vEl.className = 'nav-viewer viewer-' + u;
+  document.getElementById('homeGreet').textContent = u === 'malvin' ? 'Malvin' : 'Nithu';
+  document.getElementById('composeFrom').textContent = 'from ' + (u==='malvin'?'Malvin':'Nithu');
+  loadMessages();
+}
+
+function logout() {
+  currentViewer = '';
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('userScreen').classList.remove('hidden');
+}
+
+// ══ JSONBIN API ══
+async function syncRead() {
+  setSyncStatus('syncing');
+  try {
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${cfg.binId}/latest`, {
+      headers: { 'X-Master-Key': cfg.apiKey }
+    });
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    msgs = Array.isArray(data.record.messages) ? data.record.messages : [];
+    setSyncStatus('ok');
+    return true;
+  } catch(e) {
+    setSyncStatus('err');
+    showToast('Sync failed — check connection');
+    return false;
+  }
+}
+
+async function syncWrite(newMsgs) {
+  setSyncStatus('syncing');
+  try {
+    const payload = { messages: newMsgs !== undefined ? newMsgs : msgs };
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${cfg.binId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': cfg.apiKey },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(res.status);
+    setSyncStatus('ok');
+    return true;
+  } catch(e) {
+    setSyncStatus('err');
+    showToast('Failed to save — check connection');
+    return false;
+  }
+}
+
+function setSyncStatus(s) {
+  const dot = document.getElementById('syncDot');
+  const lbl = document.getElementById('syncLabel');
+  dot.className = 'sync-dot ' + s;
+  lbl.textContent = s==='ok' ? 'synced' : s==='syncing' ? 'syncing…' : 'sync error';
+}
+
+async function loadMessages() {
+  const ok = await syncRead();
+  if (ok) {
+    renderInbox(); renderArchive(); renderHomeLatest();
+  }
+}
+
+// ══ COMPOSE ══
+let activeMood = '';
+function toggleMood(el) {
+  if (el.classList.contains('selected')) { el.classList.remove('selected'); activeMood = ''; return; }
+  document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected'); activeMood = el.textContent;
+}
+function updateCount() {
+  const n = document.getElementById('composeText').value.length;
+  document.getElementById('charCount').textContent = n + ' character' + (n!==1?'s':'');
+}
+
+async function sendMessage() {
+  const text = document.getElementById('composeText').value.trim();
+  if (!text) { showToast('Write something first ♡'); return; }
+  const btn = document.getElementById('btnSend');
+  btn.disabled = true; btn.innerHTML = '<span class="loading-spinner"></span>Sending…';
+  
+  // Pull latest first to avoid overwrite conflicts
+  await syncRead();
+  
+  const msg = {
+    id: Date.now(),
+    sender: currentViewer,
+    text,
+    mood: activeMood,
+    ts: new Date().toISOString()
+  };
+  msgs.unshift(msg);
+  const ok = await syncWrite();
+  btn.disabled = false; btn.textContent = 'Send ♡';
+  if (ok) {
+    document.getElementById('composeText').value = '';
+    activeMood = '';
+    document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+    updateCount();
+    showToast('Sent ♡');
+    setTimeout(() => showPage('inbox'), 800);
+  } else {
+    msgs.shift(); // revert
+  }
+}
+
+// ══ INBOX ══
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderInbox();
+}
+function filtered() {
+  if (currentFilter === 'all') return msgs;
+  if (currentFilter === 'malvin' || currentFilter === 'nithu') return msgs.filter(m => m.sender === currentFilter);
+  return msgs.filter(m => m.mood === currentFilter);
+}
+function renderInbox() {
+  const list = filtered();
+  const el = document.getElementById('inboxList');
+  const statsEl = document.getElementById('inboxStats');
+  const countSpan = statsEl.querySelector('span') || document.createElement('span');
+  countSpan.textContent = list.length + ' message' + (list.length!==1?'s':'');
+  if (!el) return;
+  if (!list.length) { el.innerHTML = '<div class="empty-state"><p>Nothing here yet.</p></div>'; return; }
+  el.innerHTML = list.map(m => `
+    <div class="msg-card from-${m.sender}" onclick="openModal(${m.id})">
+      <div class="msg-card-top">
+        <span class="msg-sender">${cap(m.sender)}</span>
+        <span class="msg-date">${fmtDate(m.ts)}</span>
+      </div>
+      <div class="msg-preview">${esc(m.text)}</div>
+      ${m.mood ? `<div class="msg-mood">✦ ${m.mood}</div>` : ''}
+    </div>`).join('');
+}
+
+// ══ ARCHIVE ══
+function renderArchive() {
+  const malvinCount = msgs.filter(m=>m.sender==='malvin').length;
+  const nithuCount = msgs.filter(m=>m.sender==='nithu').length;
+  document.getElementById('statTotal').textContent = msgs.length;
+  document.getElementById('statMalvin').textContent = malvinCount;
+  document.getElementById('statNithu').textContent = nithuCount;
+  const days = cfg.since ? Math.floor((Date.now()-new Date(cfg.since))/86400000) : '—';
+  document.getElementById('statDays').textContent = days;
+
+  const el = document.getElementById('archiveList');
+  if (!el) return;
+  if (!msgs.length) { el.innerHTML = '<div class="empty-state"><p>Your story starts here.</p></div>'; return; }
+
+  const sorted = [...msgs].sort((a,b) => new Date(a.ts)-new Date(b.ts));
+
+  if (archiveMode === 'thread') {
+    // Group by date
+    let lastDate = '';
+    let html = '<div class="thread">';
+    sorted.forEach(m => {
+      const d = new Date(m.ts).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+      if (d !== lastDate) {
+        html += `<div style="text-align:center;font-size:0.72rem;color:var(--muted);margin:6px 0;">${d}</div>`;
+        lastDate = d;
+      }
+      html += `<div class="bubble-wrap from-${m.sender}">
+        <div class="bubble">${esc(m.text)}</div>
+        <div class="bubble-meta">${cap(m.sender)} · ${fmtTime(m.ts)}${m.mood ? ' · '+m.mood : ''}</div>
+      </div>`;
+    });
+    html += '</div>';
+    el.innerHTML = html;
+  } else {
+    el.innerHTML = '<div class="msg-list">' + sorted.map(m => `
+      <div class="msg-card from-${m.sender}" onclick="openModal(${m.id})">
+        <div class="msg-card-top">
+          <span class="msg-sender">${cap(m.sender)}</span>
+          <span class="msg-date">${fmtDate(m.ts)}</span>
+        </div>
+        <div class="msg-preview">${esc(m.text)}</div>
+        ${m.mood ? `<div class="msg-mood">✦ ${m.mood}</div>` : ''}
+      </div>`).join('') + '</div>';
+  }
+}
+function toggleView() {
+  archiveMode = archiveMode==='thread' ? 'list' : 'thread';
+  document.getElementById('toggleViewBtn').textContent = archiveMode==='thread' ? 'List view' : 'Thread view';
+  renderArchive();
+}
+
+// ══ HOME LATEST ══
+function renderHomeLatest() {
+  const recent = msgs.slice(0,3);
+  const wrap = document.getElementById('homeLatest');
+  if (!wrap) return;
+  if (!recent.length) { wrap.style.display='none'; return; }
+  wrap.style.display = 'block';
+  document.getElementById('homeLatestList').innerHTML = recent.map(m => `
+    <div class="msg-card from-${m.sender}" onclick="openModal(${m.id})">
+      <div class="msg-card-top">
+        <span class="msg-sender">${cap(m.sender)}</span>
+        <span class="msg-date">${fmtDate(m.ts)}</span>
+      </div>
+      <div class="msg-preview">${esc(m.text)}</div>
+      ${m.mood ? `<div class="msg-mood">✦ ${m.mood}</div>` : ''}
+    </div>`).join('');
+}
+
+// ══ MODAL ══
+function openModal(id) {
+  const m = msgs.find(x => x.id === id);
+  if (!m) return;
+  modalId = id;
+  const badge = document.getElementById('modalSenderBadge');
+  badge.textContent = cap(m.sender);
+  badge.style.background = m.sender==='malvin' ? 'var(--you-bg)' : 'var(--her-bg)';
+  badge.style.color = m.sender==='malvin' ? 'var(--you-color)' : 'var(--her-color)';
+  document.getElementById('modalDate').textContent = fmtDateFull(m.ts);
+  document.getElementById('modalBody').textContent = m.text;
+  document.getElementById('modalMood').textContent = m.mood ? '✦ ' + m.mood : '';
+  document.getElementById('msgModal').classList.add('open');
+}
+function closeModal(e) { if (e.target === document.getElementById('msgModal')) closeModalBtn(); }
+function closeModalBtn() { document.getElementById('msgModal').classList.remove('open'); }
+
+async function deleteMessage() {
+  if (!confirm('Delete this message?')) return;
+  msgs = msgs.filter(m => m.id !== modalId);
+  const ok = await syncWrite();
+  if (ok) {
+    closeModalBtn(); renderInbox(); renderArchive(); renderHomeLatest();
+    showToast('Message deleted');
+  } else {
+    await syncRead(); // revert
+  }
+}
+
+// ══ PAGES ══
+const PAGE_IDS = ['home','compose','inbox','archive'];
+const NAV_LABELS = ['home','write','inbox','all'];
+function showPage(p) {
+  PAGE_IDS.forEach(id => document.getElementById('page-'+id).classList.toggle('active', id===p));
+  document.querySelectorAll('.nav-btn').forEach((btn,i) => btn.classList.toggle('active', NAV_LABELS[i]===p||(p==='compose'&&NAV_LABELS[i]==='write')));
+  if (p==='inbox') renderInbox();
+  if (p==='archive') renderArchive();
+  if (p==='home') renderHomeLatest();
+}
+
+// ══ UTILS ══
+function fmtDate(iso) {
+  const d = new Date(iso), now = new Date(), diff = now - d;
+  if (diff < 60000) return 'just now';
+  if (diff < 3600000) return Math.floor(diff/60000) + 'm ago';
+  if (diff < 86400000) return Math.floor(diff/3600000) + 'h ago';
+  if (diff < 172800000) return 'yesterday';
+  return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+}
+function fmtTime(iso) { return new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); }
+function fmtDateFull(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) + ' at ' + fmtTime(iso);
+}
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : ''; }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ══ INIT ══
+document.getElementById('setupScreen').classList.add('hidden');
+showLock();
+</script>
+</body>
+</html>
